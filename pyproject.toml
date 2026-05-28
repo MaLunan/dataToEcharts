@@ -10,10 +10,12 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "typer>=0.12",
     "python-dotenv>=1.0",
+    "mcp[cli]>=1.0",
 ]
 
 [project.scripts]
 tohtml = "tohtml.__main__:app"
+tohtml-mcp = "tohtml.mcp_server:main"
 
 [build-system]
 requires = ["hatchling"]
