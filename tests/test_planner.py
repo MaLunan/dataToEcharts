@@ -80,3 +80,12 @@ def test_run_planner_fallback_on_empty_tasks():
 
     assert len(result["tasks"]) == 1
     assert result["tasks"][0]["chart_type"] == "table"
+
+
+def test_run_planner_raises_on_invalid_json():
+    with patch("tohtml.agents.planner.ChatOpenAI") as MockLLM:
+        MockLLM.return_value = _make_mock_llm("not valid json")
+        state = {"raw_input": "data", "analysis": SAMPLE_ANALYSIS}
+        import pytest
+        with pytest.raises(ValueError, match="Planner: LLM returned invalid JSON"):
+            run_planner(state)
