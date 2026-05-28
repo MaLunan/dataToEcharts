@@ -51,7 +51,7 @@ def run_assembler(state: PipelineState) -> dict:
         )
 
     raw_summary = state.get("analysis", {}).get("data_summary", "数据可视化报告")
-    title = raw_summary[:60]
+    title = raw_summary
 
     final_html = _HTML_TEMPLATE.format(
         title=title,
