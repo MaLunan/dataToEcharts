@@ -10,21 +10,44 @@ from ..library.manager import ComponentLibrary
 _library = ComponentLibrary()
 
 _GENERATE_SYSTEM = """\
-You are an ECharts expert. Generate a self-contained HTML snippet for a chart.
+You are an ECharts expert. Generate a self-contained, mobile-friendly HTML snippet for a chart.
 
-Rules:
+Output rules:
 - Output ONLY the HTML snippet (no full HTML page, no markdown)
 - Div id must match the task_id provided
 - Style: width:100%;height:400px
 - Call echarts.init() — ECharts CDN is already loaded on the page
 - Inject the actual data values provided
 
-ECharts quality rules (MUST follow):
-- Always set tooltip: { trigger: 'axis', confine: true } to keep tooltip inside the chart
-- Always set grid: { containLabel: true, left: '5%', right: '5%', top: '12%', bottom: '12%' }
-- For category axes with more than 6 items, set axisLabel: { rotate: 45, overflow: 'truncate', width: 80 }
-- For pie/scatter charts use tooltip: { trigger: 'item', confine: true }
-- Never use absolute pixel positions for labels that may overflow
+Layout rules (MUST follow — prevents overlap on mobile):
+- title: { left: 'center', top: 4, textStyle: { fontSize: 13, fontWeight: 'bold' } }
+- legend: { top: 26, type: 'scroll', textStyle: { fontSize: 11 } }
+- grid (bar/line): { top: 65, bottom: 50, left: '3%', right: '4%', containLabel: true }
+- tooltip: { trigger: 'axis', confine: true }
+- For pie/scatter: tooltip: { trigger: 'item', confine: true }, no grid needed
+
+Axis label rules (prevents crowding):
+- Always set axisLabel: { fontSize: 11 } on both axes
+- When x-axis has MORE than 6 categories: axisLabel: { rotate: 45, interval: 0, overflow: 'truncate', width: 60, fontSize: 10 }
+- When x-axis has MORE than 12 categories: axisLabel: { rotate: 60, interval: 0, overflow: 'truncate', width: 50, fontSize: 9 }
+- Never show more label ticks than there are bars/points
+
+Series label rules:
+- Bar/line data labels: label: { show: true, fontSize: 10 }
+- When series has MORE than 10 data points, set label: { show: false } to avoid crowding
+- Pie labels: label: { fontSize: 11, overflow: 'truncate' }
+
+Mobile responsive (MUST include this media block in setOption):
+media: [{
+  query: { maxWidth: 480 },
+  option: {
+    legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+    grid: { top: 55, bottom: 55 },
+    xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 } },
+    yAxis: { axisLabel: { fontSize: 9 } },
+    series: [{ label: { show: false } }]
+  }
+}]
 
 Format (MUST use this exact initialization pattern):
 <div id="{task_id}" style="width:100%;height:400px;"></div>
@@ -70,6 +93,10 @@ Check for:
 4. Chart type does not match task description
 5. Code appears truncated or incomplete
 6. echarts.init() not wrapped in deferred function (setTimeout / DOMContentLoaded)
+7. Title or legend overlapping with grid (grid.top should be >= 60 when title and legend both exist)
+8. X-axis labels likely to overflow or overlap (missing rotate/overflow settings for > 6 categories)
+9. Series data labels shown on dense charts (> 10 data points) causing crowding
+10. Missing media block for mobile responsiveness
 
 Respond with JSON only, no markdown:
 {{"valid": true, "issues": [], "fixed_code": null}}
@@ -96,11 +123,15 @@ Rules:
 - Adjust chart options to fit the new description
 - Output ONLY the modified HTML snippet (no markdown, no full page)
 
-ECharts quality rules (MUST follow):
-- Always set tooltip: {{ trigger: 'axis', confine: true }} to keep tooltip inside the chart
-- Always set grid: {{ containLabel: true, left: '5%', right: '5%', top: '12%', bottom: '12%' }}
-- For category axes with more than 6 items, set axisLabel: {{ rotate: 45, overflow: 'truncate', width: 80 }}
-- Wrap initialization in the deferred IIFE pattern (same as generate format) to avoid blank charts due to CSS layout timing"""
+Layout and mobile rules (MUST apply):
+- title: {{ left: 'center', top: 4, textStyle: {{ fontSize: 13 }} }}
+- legend: {{ top: 26, type: 'scroll', textStyle: {{ fontSize: 11 }} }}
+- grid: {{ top: 65, bottom: 50, left: '3%', right: '4%', containLabel: true }}
+- tooltip: {{ trigger: 'axis', confine: true }}
+- When x-axis has MORE than 6 categories: axisLabel: {{ rotate: 45, interval: 0, overflow: 'truncate', width: 60, fontSize: 10 }}
+- When series has MORE than 10 data points: label: {{ show: false }}
+- Include media block: media: [{{ query: {{ maxWidth: 480 }}, option: {{ legend: {{ top: 22, textStyle: {{ fontSize: 10 }} }}, grid: {{ top: 55, bottom: 55 }}, xAxis: {{ axisLabel: {{ fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 }} }}, yAxis: {{ axisLabel: {{ fontSize: 9 }} }}, series: [{{ label: {{ show: false }} }}] }} }}]
+- Wrap initialization in the deferred IIFE pattern to avoid blank charts due to CSS layout timing"""
 
 
 def _validate_and_fix(code: str, task: dict, llm, max_attempts: int = 2) -> tuple[str, list[str]]:
