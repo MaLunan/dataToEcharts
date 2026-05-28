@@ -27,8 +27,11 @@ def _route_to_components(state: PipelineState) -> list[Send]:
 def _component_agent_node(task: dict) -> dict:
     chart_type = task.get("chart_type", "?")
     task_id = task.get("task_id", "?")
-    snippet, action, comp_id = run_component_agent(task)
-    print(f"      [{action}] {task_id} ({chart_type})")
+    snippet, action, comp_id, issues = run_component_agent(task)
+    if issues:
+        print(f"      [{action}] {task_id} ({chart_type}) ⚠ {issues[0]}")
+    else:
+        print(f"      [{action}] {task_id} ({chart_type}) ✓")
     result: dict = {"components": [snippet]}
     if action == "reused":
         result["components_used"] = [comp_id]

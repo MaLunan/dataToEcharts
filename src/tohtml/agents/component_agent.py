@@ -53,6 +53,33 @@ Format (MUST use this exact initialization pattern):
 })();
 </script>"""
 
+_VALIDATE_PROMPT = """\
+You are an ECharts code reviewer. Check this HTML snippet for problems.
+
+Task description: {description}
+Chart type: {chart_type}
+Data provided: {data_slice}
+
+Snippet to review:
+{snippet}
+
+Check for:
+1. Empty data arrays in series (e.g. data: [] with no values)
+2. JavaScript errors: undefined variables, wrong method calls, syntax issues
+3. ECharts API misuse or incompatible options for the chart type
+4. Chart type does not match task description
+5. Code appears truncated or incomplete
+6. echarts.init() not wrapped in deferred function (setTimeout / DOMContentLoaded)
+
+Respond with JSON only, no markdown:
+{{"valid": true, "issues": [], "fixed_code": null}}
+
+If issues found and fixable:
+{{"valid": false, "issues": ["issue description"], "fixed_code": "<complete fixed HTML snippet>"}}
+
+If issues found but not fixable:
+{{"valid": false, "issues": ["issue description"], "fixed_code": null}}"""
+
 _ADAPT_PROMPT = """\
 You are an ECharts expert. Adapt the following existing ECharts component for a new task.
 
@@ -76,6 +103,35 @@ ECharts quality rules (MUST follow):
 - Wrap initialization in the deferred IIFE pattern (same as generate format) to avoid blank charts due to CSS layout timing"""
 
 
+def _validate_and_fix(code: str, task: dict, llm, max_attempts: int = 2) -> tuple[str, list[str]]:
+    """Ask the LLM to review and optionally fix the generated snippet. Returns (code, issues)."""
+    for _ in range(max_attempts):
+        prompt = _VALIDATE_PROMPT.format(
+            description=task.get("description", ""),
+            chart_type=task.get("chart_type", ""),
+            data_slice=json.dumps(task.get("data_slice", {}), ensure_ascii=False)[:800],
+            snippet=code,
+        )
+        response = llm.invoke([HumanMessage(content=prompt)])
+        content = _strip_markdown(response.content)
+        try:
+            result = json.loads(content)
+        except (json.JSONDecodeError, ValueError):
+            return code, []  # non-JSON response — skip validation
+
+        if result.get("valid", True):
+            return code, []
+
+        issues: list[str] = result.get("issues", [])
+        fixed: str | None = result.get("fixed_code")
+        if fixed:
+            code = fixed  # retry validation with fixed code
+        else:
+            return code, issues  # unfixable
+
+    return code, []
+
+
 def _strip_markdown(content: str) -> str:
     content = content.strip()
     if content.startswith("```"):
@@ -91,10 +147,11 @@ def _make_component_id(task: dict) -> str:
 def run_component_agent(
     task: dict,
     library: ComponentLibrary = None,
-) -> tuple[str, str, str]:
+) -> tuple[str, str, str, list[str]]:
     """
-    Returns (snippet, action, component_id).
+    Returns (snippet, action, component_id, issues).
     action: "reused" | "derived" | "generated"
+    issues: list of validation problems found (empty if all good)
     """
     lib = library if library is not None else _library
 
@@ -104,7 +161,6 @@ def run_component_agent(
     if best_id and score >= 0.9:
         # Exact match — reuse, swap id references using the actual old id
         code = lib.load_component(best_id)
-        # Extract the actual id used in the snippet (may differ from best_id)
         id_match = re.search(r'<div id="([^"]*)"', code)
         old_div_id = id_match.group(1) if id_match else ""
         if old_div_id:
@@ -113,10 +169,10 @@ def run_component_agent(
             code = code.replace(f"{old_div_id}.setOption", f"{task_id}.setOption")
             code = code.replace(f"getElementById('{old_div_id}')", f"getElementById('{task_id}')")
         lib.increment_use(best_id)
-        return code, "reused", best_id
+        return code, "reused", best_id, []
 
     elif best_id and score >= 0.5:
-        # Similar match — derive/adapt via LLM
+        # Similar match — derive/adapt via LLM, then validate
         llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
         existing_code = lib.load_component(best_id)
         response = llm.invoke(
@@ -132,6 +188,7 @@ def run_component_agent(
             ]
         )
         code = _strip_markdown(response.content)
+        code, issues = _validate_and_fix(code, task, llm)
         new_id = _make_component_id(task)
         lib.save_component(
             new_id,
@@ -144,10 +201,10 @@ def run_component_agent(
                 "created_at": str(datetime.date.today()),
             },
         )
-        return code, "derived", new_id
+        return code, "derived", new_id, issues
 
     else:
-        # No match — generate from scratch
+        # No match — generate from scratch, then validate
         llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
         system = _GENERATE_SYSTEM.replace("{task_id}", task_id)
         response = llm.invoke(
@@ -162,6 +219,7 @@ def run_component_agent(
             ]
         )
         code = _strip_markdown(response.content)
+        code, issues = _validate_and_fix(code, task, llm)
         new_id = _make_component_id(task)
         lib.save_component(
             new_id,
@@ -173,4 +231,4 @@ def run_component_agent(
                 "created_at": str(datetime.date.today()),
             },
         )
-        return code, "generated", new_id
+        return code, "generated", new_id, issues
