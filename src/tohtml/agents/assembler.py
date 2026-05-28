@@ -14,14 +14,23 @@ _HTML_TEMPLATE = """\
   <script src="{echarts_cdn}"></script>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; padding: 20px; }}
-    h1 {{ text-align: center; margin-bottom: 12px; color: #333; font-size: 22px; }}
-    .generated-at {{ text-align: center; color: #999; font-size: 12px; margin-bottom: 24px; }}
-    .grid {{ display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; padding: 16px; }}
+    h1 {{ text-align: center; margin-bottom: 8px; color: #333; font-size: 20px; line-height: 1.5; word-break: break-all; }}
+    .generated-at {{ text-align: center; color: #999; font-size: 12px; margin-bottom: 20px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }}
     .col-full {{ grid-column: span 12; background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }}
     .col-half {{ grid-column: span 6; background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }}
     .chart-title {{ font-size: 14px; font-weight: 600; color: #444; margin-bottom: 8px; }}
-    @media (max-width: 768px) {{ .col-half {{ grid-column: span 12; }} }}
+    @media (max-width: 768px) {{
+      body {{ padding: 10px; }}
+      h1 {{ font-size: 16px; }}
+      .grid {{ gap: 8px; }}
+      .col-half {{ grid-column: span 12; }}
+      .col-full > div[style], .col-half > div[style] {{ height: 280px !important; }}
+    }}
+    @media (max-width: 480px) {{
+      .col-full > div[style], .col-half > div[style] {{ height: 240px !important; }}
+    }}
   </style>
 </head>
 <body>
@@ -30,6 +39,14 @@ _HTML_TEMPLATE = """\
   <div class="grid">
 {grid_items}
   </div>
+  <script>
+    window.addEventListener('resize', function() {{
+      document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {{
+        var chart = echarts.getInstanceByDom(el);
+        if (chart) chart.resize();
+      }});
+    }});
+  </script>
 </body>
 </html>"""
 
