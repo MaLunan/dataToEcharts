@@ -1,0 +1,125 @@
+<div id="chart_008" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_008() {
+    var el = document.getElementById('chart_008');
+    if (!el) return;
+    try {
+      var chart_008 = echarts.init(el);
+      chart_008.setOption({
+        baseOption: {
+          title: {
+            text: '商品型号缺货优先级分析',
+            left: 'center',
+            top: 4,
+            textStyle: { fontSize: 13, fontWeight: 'bold' }
+          },
+          legend: {
+            top: 26,
+            type: 'scroll',
+            textStyle: { fontSize: 11 },
+            data: ['缺货合作伙伴数量', '总计缺口']
+          },
+          tooltip: {
+            trigger: 'axis',
+            confine: true,
+            axisPointer: { type: 'shadow' },
+            formatter: function(params) {
+              var model = params[0] ? params[0].axisValue : '';
+              var partnerCount = '';
+              var totalGap = '';
+              for (var i = 0; i < params.length; i++) {
+                if (params[i].seriesName === '缺货合作伙伴数量') {
+                  partnerCount = params[i].data;
+                }
+                if (params[i].seriesName === '总计缺口') {
+                  totalGap = params[i].data;
+                }
+              }
+              return '型号：' + model + '<br/>' +
+                     '缺货合作伙伴数：' + partnerCount + '<br/>' +
+                     '总计缺口：' + totalGap;
+            }
+          },
+          grid: {
+            top: 65,
+            bottom: 50,
+            left: '3%',
+            right: '4%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'category',
+            data: ['X5', 'T4新', 'X5 Ultra'],
+            axisLabel: { fontSize: 11 },
+            axisTick: { alignWithLabel: true }
+          },
+          yAxis: [
+            {
+              type: 'value',
+              name: '缺货合作伙伴数',
+              axisLabel: { fontSize: 11 }
+            },
+            {
+              type: 'value',
+              name: '总计缺口',
+              axisLabel: { fontSize: 11 }
+            }
+          ],
+          series: [
+            {
+              name: '缺货合作伙伴数量',
+              type: 'bar',
+              data: [15, 6, 1],
+              label: { show: true, fontSize: 10 },
+              itemStyle: { color: '#5470C6' },
+              barMaxWidth: 28
+            },
+            {
+              name: '总计缺口',
+              type: 'bar',
+              yAxisIndex: 1,
+              data: [78, 67, 5],
+              label: { show: true, fontSize: 10 },
+              itemStyle: { color: '#EE6666' },
+              barMaxWidth: 28
+            }
+          ]
+        },
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+            grid: { top: 65, bottom: 55 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 } },
+            yAxis: [
+              { axisLabel: { fontSize: 9 } },
+              { axisLabel: { fontSize: 9 } }
+            ],
+            series: [
+              { label: { show: false } },
+              { label: { show: false } }
+            ]
+          }
+        }]
+      });
+
+      window.addEventListener('resize', function() {
+        chart_008.resize();
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_008, 0); });
+  } else {
+    setTimeout(init_chart_008, 0);
+  }
+})();
+</script>

@@ -1,6 +1,6 @@
 import json
-from unittest.mock import MagicMock, patch
-from tohtml.graph import run_pipeline
+import pytest
+from tohtml.graph import run_pipeline_async
 
 ANALYSIS_JSON = json.dumps({
     "input_type": "json",
@@ -22,28 +22,32 @@ TASKS_JSON = json.dumps([{
     "layout": "full",
 }])
 
-SNIPPET = '<div id="chart_001" style="width:100%;height:400px;"></div><script>const chart_001 = echarts.init(document.getElementById("chart_001")); chart_001.setOption({});</script>'
+SNIPPET = (
+    '<div id="chart_001" style="width:100%;height:400px;"></div>'
+    '<script>const chart_001 = echarts.init(document.getElementById("chart_001")); '
+    'chart_001.setOption({});</script>'
+)
+VALID_REVIEW = '{"valid": true, "issues": [], "fixed_code": null}'
 
 
-def _mock_llm(content: str):
-    resp = MagicMock()
-    resp.content = content
-    llm = MagicMock()
-    llm.invoke.return_value = resp
+def _make_seq_llm(*responses: str):
+    """Async LLM that returns each response in sequence."""
+    it = iter(responses)
+
+    async def llm(messages, *, system=None):
+        return next(it)
+
     return llm
 
 
-def test_pipeline_returns_final_html(tmp_library):
-    with patch("tohtml.agents.analyzer.ChatOpenAI") as MockA, \
-         patch("tohtml.agents.planner.ChatOpenAI") as MockP, \
-         patch("tohtml.agents.component_agent.ChatOpenAI") as MockC, \
-         patch("tohtml.agents.component_agent._library", tmp_library):
+async def test_pipeline_returns_final_html(tmp_library):
+    # sequence: analyzer → planner → component generate → component validate
+    llm = _make_seq_llm(ANALYSIS_JSON, TASKS_JSON, SNIPPET, VALID_REVIEW)
 
-        MockA.return_value = _mock_llm(ANALYSIS_JSON)
-        MockP.return_value = _mock_llm(TASKS_JSON)
-        MockC.return_value = _mock_llm(SNIPPET)
-
-        result = run_pipeline('[{"month": "Jan", "sales": 1200}]')
+    with __import__("unittest.mock", fromlist=["patch"]).patch(
+        "tohtml.agents.component_agent._library", tmp_library
+    ):
+        result = await run_pipeline_async('[{"month": "Jan", "sales": 1200}]', llm)
 
     assert "final_html" in result
     html = result["final_html"]
@@ -52,16 +56,12 @@ def test_pipeline_returns_final_html(tmp_library):
     assert "月度数据" in html
 
 
-def test_pipeline_tracks_component_creation(tmp_library):
-    with patch("tohtml.agents.analyzer.ChatOpenAI") as MockA, \
-         patch("tohtml.agents.planner.ChatOpenAI") as MockP, \
-         patch("tohtml.agents.component_agent.ChatOpenAI") as MockC, \
-         patch("tohtml.agents.component_agent._library", tmp_library):
+async def test_pipeline_tracks_component_creation(tmp_library):
+    llm = _make_seq_llm(ANALYSIS_JSON, TASKS_JSON, SNIPPET, VALID_REVIEW)
 
-        MockA.return_value = _mock_llm(ANALYSIS_JSON)
-        MockP.return_value = _mock_llm(TASKS_JSON)
-        MockC.return_value = _mock_llm(SNIPPET)
-
-        result = run_pipeline('[{"month": "Jan", "sales": 1200}]')
+    with __import__("unittest.mock", fromlist=["patch"]).patch(
+        "tohtml.agents.component_agent._library", tmp_library
+    ):
+        result = await run_pipeline_async('[{"month": "Jan", "sales": 1200}]', llm)
 
     assert len(result["components_created"]) >= 1

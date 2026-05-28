@@ -1,0 +1,101 @@
+<div id="chart_004" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_004() {
+    var el = document.getElementById('chart_004');
+    if (!el) return;
+    try {
+      var chart_004 = echarts.init(el);
+      chart_004.setOption({
+        title: { left: 'center', top: 4, text: '渠道店效与销量对比', textStyle: { fontSize: 13, fontWeight: 'bold' } },
+        legend: { top: 26, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: {
+          trigger: 'axis',
+          confine: true,
+          formatter: function(params) {
+            var idx = params[0] ? params[0].dataIndex : 0;
+            var channel = ['直营', '代理'][idx];
+            var storeEff = [0.62, 0.32][idx];
+            var sales = [386, 5294][idx];
+            var prevStoreEff = idx > 0 ? [0.62, 0.32][idx - 1] : null;
+            var prevSales = idx > 0 ? [386, 5294][idx - 1] : null;
+
+            function calcChange(curr, prev) {
+              if (prev === null || prev === 0) return '-';
+              var change = ((curr - prev) / prev) * 100;
+              return (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+            }
+
+            return channel + '<br/>' +
+              '渠道店效: ' + storeEff + '<br/>' +
+              '店效环比变化: ' + calcChange(storeEff, prevStoreEff) + '<br/>' +
+              '渠道销量: ' + sales + '<br/>' +
+              '销量环比变化: ' + calcChange(sales, prevSales);
+          }
+        },
+        grid: { top: 65, bottom: 50, left: '3%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['直营', '代理'],
+          axisLabel: { fontSize: 11 },
+          axisTick: { alignWithLabel: true }
+        },
+        yAxis: [
+          {
+            type: 'value',
+            name: '店效',
+            axisLabel: { fontSize: 11 }
+          },
+          {
+            type: 'value',
+            name: '销量',
+            axisLabel: { fontSize: 11 }
+          }
+        ],
+        series: [
+          {
+            name: '渠道店效',
+            type: 'bar',
+            data: [0.62, 0.32],
+            yAxisIndex: 0,
+            barMaxWidth: 28,
+            label: { show: true, fontSize: 10 },
+            itemStyle: { color: '#5470C6' }
+          },
+          {
+            name: '渠道销量',
+            type: 'bar',
+            data: [386, 5294],
+            yAxisIndex: 1,
+            barMaxWidth: 28,
+            label: { show: true, fontSize: 10 },
+            itemStyle: { color: '#91CC75' }
+          }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+            grid: { top: 55, bottom: 55 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 } },
+            yAxis: { axisLabel: { fontSize: 9 } },
+            series: [{ label: { show: false } }]
+          }
+        }]
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_004, 0); });
+  } else {
+    setTimeout(init_chart_004, 0);
+  }
+})();
+</script>

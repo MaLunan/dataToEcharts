@@ -1,11 +1,11 @@
 import json
 
 from dotenv import load_dotenv
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Context
 
 load_dotenv()
 
-from .graph import run_pipeline
+from .graph import run_pipeline_async
 from .library.manager import ComponentLibrary
 
 mcp = FastMCP(
@@ -14,14 +14,46 @@ mcp = FastMCP(
 )
 
 
+class MCPSamplingLLM:
+    """LLM backend that delegates to the MCP client's own model via ctx.sample()."""
+
+    def __init__(self, ctx: Context) -> None:
+        self._ctx = ctx
+
+    async def __call__(
+        self,
+        messages: list[dict],
+        *,
+        system: str | None = None,
+    ) -> str:
+        from mcp.types import SamplingMessage, TextContent
+
+        sampling_msgs = [
+            SamplingMessage(
+                role=m["role"],
+                content=TextContent(type="text", text=m["content"]),
+            )
+            for m in messages
+            if m.get("role") in ("user", "assistant")
+        ]
+        result = await self._ctx.sample(
+            messages=sampling_msgs,
+            system_prompt=system,
+            max_tokens=8192,
+        )
+        return result.text
+
+
 @mcp.tool()
-def generate_visualization(data: str) -> str:
+async def generate_visualization(data: str, ctx: Context) -> str:
     """将文本或 JSON 数据转换为完整的 ECharts HTML 可视化报告。
 
     支持任意格式的输入数据，例如 CSV、JSON、Markdown 表格或自然语言描述的数据。
     返回一个完整的 HTML 字符串，可直接保存为 .html 文件在浏览器中预览。
+    使用调用方自己的大模型（无需配置 OpenAI API Key）。
     """
-    result = run_pipeline(data)
+    llm = MCPSamplingLLM(ctx)
+    result = await run_pipeline_async(data, llm)
     return result["final_html"]
 
 

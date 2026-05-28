@@ -1,5 +1,5 @@
 import json
-from unittest.mock import MagicMock, patch
+import pytest
 from tohtml.agents.planner import run_planner
 
 SAMPLE_ANALYSIS = {
@@ -35,22 +35,18 @@ SAMPLE_TASKS = [
 ]
 
 
-def _make_mock_llm(content: str):
-    mock_response = MagicMock()
-    mock_response.content = content
-    mock_llm = MagicMock()
-    mock_llm.invoke.return_value = mock_response
-    return mock_llm
+def _make_async_llm(content: str):
+    async def llm(messages, *, system=None):
+        return content
+    return llm
 
 
-def test_run_planner_returns_tasks():
-    with patch("tohtml.agents.planner.ChatOpenAI") as MockLLM:
-        MockLLM.return_value = _make_mock_llm(json.dumps(SAMPLE_TASKS))
-        state = {
-            "raw_input": '[{"month":"Jan","sales":1200},{"month":"Feb","sales":1500}]',
-            "analysis": SAMPLE_ANALYSIS,
-        }
-        result = run_planner(state)
+async def test_run_planner_returns_tasks():
+    state = {
+        "raw_input": '[{"month":"Jan","sales":1200},{"month":"Feb","sales":1500}]',
+        "analysis": SAMPLE_ANALYSIS,
+    }
+    result = await run_planner(state, _make_async_llm(json.dumps(SAMPLE_TASKS)))
 
     assert "tasks" in result
     assert len(result["tasks"]) == 1
@@ -62,30 +58,23 @@ def test_run_planner_returns_tasks():
     assert "layout" in task
 
 
-def test_run_planner_strips_markdown():
+async def test_run_planner_strips_markdown():
     wrapped = "```json\n" + json.dumps(SAMPLE_TASKS) + "\n```"
-    with patch("tohtml.agents.planner.ChatOpenAI") as MockLLM:
-        MockLLM.return_value = _make_mock_llm(wrapped)
-        state = {"raw_input": "data", "analysis": SAMPLE_ANALYSIS}
-        result = run_planner(state)
+    state = {"raw_input": "data", "analysis": SAMPLE_ANALYSIS}
+    result = await run_planner(state, _make_async_llm(wrapped))
 
     assert len(result["tasks"]) == 1
 
 
-def test_run_planner_fallback_on_empty_tasks():
-    with patch("tohtml.agents.planner.ChatOpenAI") as MockLLM:
-        MockLLM.return_value = _make_mock_llm("[]")
-        state = {"raw_input": "some text", "analysis": SAMPLE_ANALYSIS}
-        result = run_planner(state)
+async def test_run_planner_fallback_on_empty_tasks():
+    state = {"raw_input": "some text", "analysis": SAMPLE_ANALYSIS}
+    result = await run_planner(state, _make_async_llm("[]"))
 
     assert len(result["tasks"]) == 1
     assert result["tasks"][0]["chart_type"] == "table"
 
 
-def test_run_planner_raises_on_invalid_json():
-    with patch("tohtml.agents.planner.ChatOpenAI") as MockLLM:
-        MockLLM.return_value = _make_mock_llm("not valid json")
-        state = {"raw_input": "data", "analysis": SAMPLE_ANALYSIS}
-        import pytest
-        with pytest.raises(ValueError, match="Planner: LLM returned invalid JSON"):
-            run_planner(state)
+async def test_run_planner_raises_on_invalid_json():
+    state = {"raw_input": "data", "analysis": SAMPLE_ANALYSIS}
+    with pytest.raises(ValueError, match="Planner: LLM returned invalid JSON"):
+        await run_planner(state, _make_async_llm("not valid json"))

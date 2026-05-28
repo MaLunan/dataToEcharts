@@ -1,0 +1,137 @@
+<div id="chart_003" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_003() {
+    var el = document.getElementById('chart_003');
+    if (!el) return;
+    try {
+      var chart_003 = echarts.init(el);
+      chart_003.setOption({
+        baseOption: {
+          title: {
+            text: '各省累计门店量与流程中门店量',
+            left: 'center',
+            top: 4,
+            textStyle: { fontSize: 13, fontWeight: 'bold' }
+          },
+          legend: {
+            top: 26,
+            type: 'scroll',
+            textStyle: { fontSize: 11 },
+            data: ['省份']
+          },
+          grid: {
+            top: 70,
+            right: 24,
+            bottom: 50,
+            left: 60,
+            containLabel: true
+          },
+          tooltip: {
+            trigger: 'item',
+            confine: true,
+            formatter: function(params) {
+              var d = params.data;
+              return [
+                '省份：' + d.name,
+                '累计门店量：' + d.value[0],
+                '流程中门店量：' + d.value[1],
+                '净增门店：' + d.value[2]
+              ].join('<br/>');
+            }
+          },
+          xAxis: {
+            name: '累计门店量',
+            nameLocation: 'middle',
+            nameGap: 30,
+            type: 'value',
+            axisLabel: { fontSize: 11 }
+          },
+          yAxis: {
+            name: '流程中门店量',
+            nameLocation: 'middle',
+            nameGap: 40,
+            type: 'value',
+            axisLabel: { fontSize: 11 }
+          },
+          series: [{
+            name: '省份',
+            type: 'scatter',
+            symbolSize: function(val) {
+              return Math.max(10, Math.min(24, val[1] + 6));
+            },
+            label: { show: false },
+            emphasis: {
+              label: {
+                show: true,
+                formatter: function(params) { return params.data.name; },
+                fontSize: 10,
+                position: 'top'
+              }
+            },
+            data: [
+              { name: '山东省', value: [219, 22, 197] },
+              { name: '广东省', value: [215, 18, 197] },
+              { name: '江苏省', value: [214, 22, 192] },
+              { name: '浙江省', value: [159, 21, 138] },
+              { name: '四川省', value: [157, 13, 144] },
+              { name: '河南省', value: [143, 12, 131] },
+              { name: '河北省', value: [115, 16, 99] },
+              { name: '陕西省', value: [101, 11, 90] },
+              { name: '安徽省', value: [92, 18, 74] },
+              { name: '湖南省', value: [84, 20, 64] },
+              { name: '山西省', value: [78, 11, 67] },
+              { name: '重庆市', value: [72, 12, 60] },
+              { name: '湖北省', value: [71, 26, 45] },
+              { name: '甘青宁', value: [65, 10, 55] },
+              { name: '云南省', value: [64, 5, 59] },
+              { name: '福建省', value: [63, 7, 56] },
+              { name: '辽宁省', value: [63, 0, 63] },
+              { name: '北京市', value: [60, 17, 43] },
+              { name: '贵州省', value: [58, 16, 42] },
+              { name: '上海市', value: [57, 4, 53] },
+              { name: '广西', value: [56, 11, 45] },
+              { name: '江西省', value: [54, 11, 43] },
+              { name: '吉林省', value: [48, 6, 42] },
+              { name: '内蒙古', value: [41, 5, 36] },
+              { name: '天津市', value: [36, 9, 27] },
+              { name: '黑龙江省', value: [31, 7, 24] },
+              { name: '新疆', value: [19, 0, 19] },
+              { name: '海南省', value: [10, 2, 8] }
+            ],
+            itemStyle: {
+              color: '#5470C6'
+            }
+          }]
+        },
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+            grid: { top: 60, right: 16, bottom: 45, left: 48, containLabel: true },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: { axisLabel: { fontSize: 9 } },
+            series: [{ label: { show: false } }]
+          }
+        }]
+      });
+
+      window.addEventListener('resize', function() {
+        chart_003.resize();
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_003, 0); });
+  } else {
+    setTimeout(init_chart_003, 0);
+  }
+})();
+</script>

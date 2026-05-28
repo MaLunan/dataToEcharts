@@ -1,0 +1,100 @@
+<div id="chart_006" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_006() {
+    var el = document.getElementById('chart_006');
+    if (!el) return;
+    try {
+      var chart_006 = echarts.init(el);
+      chart_006.setOption({
+        baseOption: {
+          title: { left: 'center', top: 4, text: '各省店效与销量', textStyle: { fontSize: 13, fontWeight: 'bold' } },
+          legend: { top: 26, type: 'scroll', textStyle: { fontSize: 11 } },
+          tooltip: {
+            trigger: 'axis',
+            confine: true,
+            axisPointer: { type: 'shadow' },
+            formatter: function(params) {
+              var province = params && params.length ? params[0].axisValue : '';
+              var shopEff = '';
+              var sales = '';
+              for (var i = 0; i < params.length; i++) {
+                if (params[i].seriesName === '上周店效') shopEff = params[i].data;
+                if (params[i].seriesName === '上周销量') sales = params[i].data;
+              }
+              return province +
+                '<br/>上周店效：' + shopEff + '（上上周对比：暂无数据）' +
+                '<br/>上周销量：' + sales + '（上上周对比：暂无数据）';
+            }
+          },
+          grid: { top: 65, bottom: 50, left: '3%', right: '4%', containLabel: true },
+          xAxis: {
+            type: 'category',
+            data: ['吉林省', '黑龙江省', '贵州省', '辽宁省', '河北省'],
+            axisLabel: { fontSize: 11 },
+            axisTick: { alignWithLabel: true }
+          },
+          yAxis: [
+            {
+              type: 'value',
+              name: '店效',
+              axisLabel: { fontSize: 11 }
+            },
+            {
+              type: 'value',
+              name: '销量',
+              axisLabel: { fontSize: 11 }
+            }
+          ],
+          series: [
+            {
+              name: '上周店效',
+              type: 'bar',
+              data: [0.19, 0.21, 0.21, 0.22, 0.23],
+              yAxisIndex: 0,
+              barMaxWidth: 28,
+              label: { show: true, fontSize: 10 }
+            },
+            {
+              name: '上周销量',
+              type: 'bar',
+              data: [65, 46, 84, 98, 183],
+              yAxisIndex: 1,
+              barMaxWidth: 28,
+              label: { show: true, fontSize: 10 }
+            }
+          ]
+        },
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+            grid: { top: 55, bottom: 55 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 } },
+            yAxis: [
+              { axisLabel: { fontSize: 9 } },
+              { axisLabel: { fontSize: 9 } }
+            ],
+            series: [
+              { label: { show: false } },
+              { label: { show: false } }
+            ]
+          }
+        }]
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_006, 0); });
+  } else {
+    setTimeout(init_chart_006, 0);
+  }
+})();
+</script>

@@ -1,1 +1,111 @@
-[]
+[
+  {
+    "id": "echarts_pie_chart_008",
+    "use_count": 0,
+    "description": "饼图展示已开门店与剩余目标门店占比。Tooltip显示门店数、占比和目标总量；已开门店2450家，目标4081家，剩余1631家。",
+    "chart_type": "pie",
+    "tags": [
+      "pie",
+      "建店",
+      "财年目标",
+      "完成率"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_005",
+    "use_count": 0,
+    "description": "x轴为产品型号，y轴为型号销量；建议按销量降序排列，tooltip显示上周销量与上上周销量变化。",
+    "chart_type": "bar",
+    "tags": [
+      "产品",
+      "销量结构",
+      "SKU分析"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_004",
+    "use_count": 0,
+    "description": "x轴为渠道（直营、代理），y轴分别展示店效与销量两组数据；建议分组柱状图，tooltip中显示渠道店效、渠道销量及环比变化。",
+    "chart_type": "bar",
+    "tags": [
+      "渠道",
+      "店效",
+      "销量"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_006",
+    "use_count": 0,
+    "description": "x轴为END5省份，y轴同时展示店效与销量；建议分组柱状图，tooltip显示省份、店效、销量及对应上上周对比。",
+    "chart_type": "bar",
+    "tags": [
+      "店效",
+      "低效省份",
+      "区域表现"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_002",
+    "use_count": 0,
+    "description": "x轴为省份，y轴展示累计门店量与净增门店两组数据；建议分组柱状图，tooltip显示累计、净增及流程中门店量（如需可补充为注释）。",
+    "chart_type": "bar",
+    "tags": [
+      "建店",
+      "省份分布",
+      "扩张"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_007",
+    "use_count": 0,
+    "description": "x轴为省份，y轴展示零销门店占比与零销门店数；建议分组柱状图或双轴柱状图，tooltip显示占比、零销门店数、累计门店数。",
+    "chart_type": "bar",
+    "tags": [
+      "零销门店",
+      "风险监控",
+      "省份异常"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_001",
+    "use_count": 0,
+    "description": "x轴为指标（店效、零售销量、整体销量、加微数），y轴按三组系列展示上周值、上上周值、去年同周值；建议使用分组柱状图，并在tooltip中显示数值及环比/同比信息。",
+    "chart_type": "bar",
+    "tags": [
+      "核心指标",
+      "环比同比",
+      "经营总览"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_scatter_chart_003",
+    "use_count": 0,
+    "description": "x轴为累计门店量，y轴为流程中门店量，每个点对应一个省份；tooltip建议显示省份名称、累计门店量、流程中门店量与净增门店。",
+    "chart_type": "scatter",
+    "tags": [
+      "建店储备",
+      "省份分析",
+      "扩张潜力"
+    ],
+    "created_at": "2026-05-28"
+  },
+  {
+    "id": "echarts_bar_chart_008",
+    "use_count": 0,
+    "description": "x轴为商品型号，y轴展示缺货合作伙伴数量与总计缺口；建议分组柱状图，tooltip显示型号、缺货伙伴数、总计缺口，便于排序补货优先级。",
+    "chart_type": "bar",
+    "tags": [
+      "库存",
+      "缺货",
+      "供应链风险"
+    ],
+    "created_at": "2026-05-28"
+  }
+]

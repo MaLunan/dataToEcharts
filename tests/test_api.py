@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 from tohtml.api import app
 
@@ -12,7 +12,7 @@ PIPELINE_RESULT = {
 
 
 def test_analyze_returns_html():
-    with patch("tohtml.api.run_pipeline", return_value=PIPELINE_RESULT):
+    with patch("tohtml.api.run_pipeline_async", new_callable=AsyncMock, return_value=PIPELINE_RESULT):
         response = client.post("/analyze", json={"data": "month,sales\nJan,1200", "format": "text"})
 
     assert response.status_code == 200
@@ -23,7 +23,7 @@ def test_analyze_returns_html():
 
 
 def test_analyze_with_json_format():
-    with patch("tohtml.api.run_pipeline", return_value=PIPELINE_RESULT):
+    with patch("tohtml.api.run_pipeline_async", new_callable=AsyncMock, return_value=PIPELINE_RESULT):
         response = client.post(
             "/analyze",
             json={"data": '[{"month":"Jan","sales":1200}]', "format": "json"},

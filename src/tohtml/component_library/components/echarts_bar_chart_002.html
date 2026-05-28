@@ -1,0 +1,115 @@
+<div id="chart_002" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_002() {
+    var el = document.getElementById('chart_002');
+    if (!el) return;
+    try {
+      var chart_002 = echarts.init(el);
+      chart_002.setOption({
+        baseOption: {
+          title: {
+            text: '各省份累计门店量与净增门店',
+            left: 'center',
+            top: 4,
+            textStyle: { fontSize: 13, fontWeight: 'bold' }
+          },
+          legend: {
+            top: 26,
+            type: 'scroll',
+            textStyle: { fontSize: 11 },
+            data: ['累计门店量', '净增门店']
+          },
+          tooltip: {
+            trigger: 'axis',
+            confine: true,
+            formatter: function(params) {
+              var lines = [params[0] ? params[0].axisValue : ''];
+              for (var i = 0; i < params.length; i++) {
+                lines.push(params[i].marker + params[i].seriesName + '：' + params[i].data);
+              }
+              lines.push('<span style="color:#999;">流程中门店量：暂无数据</span>');
+              return lines.join('<br/>');
+            }
+          },
+          grid: {
+            top: 65,
+            bottom: 50,
+            left: '3%',
+            right: '4%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'category',
+            data: ['山东省', '广东省', '江苏省', '浙江省', '四川省', '河南省', '河北省', '陕西省', '安徽省', '湖南省', '山西省', '重庆市', '湖北省', '甘青宁', '云南省', '福建省', '辽宁省', '北京市', '贵州省', '上海市', '广西', '江西省', '吉林省', '内蒙古', '天津市', '黑龙江省', '新疆', '海南省'],
+            axisLabel: {
+              rotate: 60,
+              interval: 0,
+              overflow: 'truncate',
+              width: 50,
+              fontSize: 9
+            },
+            axisTick: {
+              alignWithLabel: true
+            }
+          },
+          yAxis: {
+            type: 'value',
+            axisLabel: { fontSize: 11 }
+          },
+          series: [
+            {
+              name: '累计门店量',
+              type: 'bar',
+              data: [219, 215, 214, 159, 157, 143, 115, 101, 92, 84, 78, 72, 71, 65, 64, 63, 63, 60, 58, 57, 56, 54, 48, 41, 36, 31, 19, 10],
+              barMaxWidth: 22,
+              label: { show: false },
+              itemStyle: { color: '#5470C6' }
+            },
+            {
+              name: '净增门店',
+              type: 'bar',
+              data: [5, 2, 0, 2, 0, 0, 3, 1, 2, 0, 3, 0, 3, 1, 1, 1, -2, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0],
+              barMaxWidth: 22,
+              label: { show: false },
+              itemStyle: { color: '#91CC75' }
+            }
+          ]
+        },
+        media: [
+          {
+            query: { maxWidth: 480 },
+            option: {
+              legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+              grid: { top: 55, bottom: 55 },
+              xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40, interval: 0 } },
+              yAxis: { axisLabel: { fontSize: 9 } },
+              series: [
+                { label: { show: false } },
+                { label: { show: false } }
+              ]
+            }
+          }
+        ]
+      });
+
+      window.addEventListener('resize', function() {
+        chart_002.resize();
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_002, 0); });
+  } else {
+    setTimeout(init_chart_002, 0);
+  }
+})();
+</script>

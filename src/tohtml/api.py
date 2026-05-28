@@ -4,7 +4,7 @@ load_dotenv()
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .graph import run_pipeline
+from .graph import run_pipeline_async
 from .library.manager import ComponentLibrary
 
 app = FastAPI(title="tohtml API", description="Convert data to ECharts HTML visualizations")
@@ -33,8 +33,8 @@ class ComponentDetail(BaseModel):
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
-def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
-    result = run_pipeline(request.data)
+async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
+    result = await run_pipeline_async(request.data)
     return AnalyzeResponse(
         html=result["final_html"],
         components_used=result.get("components_used", []),

@@ -1,0 +1,91 @@
+<div id="chart_008" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_008() {
+    var el = document.getElementById('chart_008');
+    if (!el) return;
+    try {
+      var chart_008 = echarts.init(el);
+      chart_008.setOption({
+        title: {
+          text: '已开门店与剩余目标门店占比',
+          left: 'center',
+          top: 4,
+          textStyle: { fontSize: 13, fontWeight: 'bold' }
+        },
+        legend: {
+          top: 26,
+          left: 'center',
+          type: 'scroll',
+          textStyle: { fontSize: 11 }
+        },
+        tooltip: {
+          trigger: 'item',
+          confine: true,
+          formatter: function(params) {
+            return params.name +
+              '<br/>门店数：' + params.value + '家' +
+              '<br/>占比：' + params.percent + '%' +
+              '<br/>目标总量：4081家';
+          }
+        },
+        series: [{
+          name: '门店占比',
+          type: 'pie',
+          radius: ['40%', '68%'],
+          center: ['50%', '60%'],
+          label: {
+            show: true,
+            fontSize: 11,
+            formatter: '{b}\n{d}%'
+          },
+          data: [
+            { value: 2450, name: '已开门店' },
+            { value: 1631, name: '剩余目标门店' }
+          ],
+          emphasis: {
+            itemStyle: {
+              shadowBlur: 10,
+              shadowOffsetX: 0,
+              shadowColor: 'rgba(0, 0, 0, 0.25)'
+            }
+          }
+        }],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: {
+              top: 22,
+              left: 'center',
+              itemWidth: 10,
+              itemHeight: 10,
+              textStyle: { fontSize: 10 }
+            },
+            series: [{
+              center: ['50%', '62%'],
+              radius: ['38%', '62%'],
+              label: { show: false }
+            }]
+          }
+        }]
+      });
+
+      window.addEventListener('resize', function() {
+        chart_008.resize();
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_008, 0); });
+  } else {
+    setTimeout(init_chart_008, 0);
+  }
+})();
+</script>

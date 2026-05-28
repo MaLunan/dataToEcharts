@@ -1,10 +1,7 @@
 import datetime
 import json
 import re
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..config import OPENAI_BASE_URL, OPENAI_MODEL
 from ..library.manager import ComponentLibrary
 
 _library = ComponentLibrary()
@@ -134,17 +131,29 @@ Layout and mobile rules (MUST apply):
 - Wrap initialization in the deferred IIFE pattern to avoid blank charts due to CSS layout timing"""
 
 
-def _validate_and_fix(code: str, task: dict, llm, max_attempts: int = 2) -> tuple[str, list[str]]:
+def _strip_markdown(content: str) -> str:
+    content = content.strip()
+    if content.startswith("```"):
+        content = content.split("\n", 1)[1]
+        content = content.rsplit("```", 1)[0].strip()
+    return content
+
+
+def _make_component_id(task: dict) -> str:
+    return f"echarts_{task.get('chart_type', 'chart')}_{task.get('task_id', 'x')}"
+
+
+async def _validate_and_fix(code: str, task: dict, llm) -> tuple[str, list[str]]:
     """Ask the LLM to review and optionally fix the generated snippet. Returns (code, issues)."""
-    for _ in range(max_attempts):
+    for _ in range(2):
         prompt = _VALIDATE_PROMPT.format(
             description=task.get("description", ""),
             chart_type=task.get("chart_type", ""),
             data_slice=json.dumps(task.get("data_slice", {}), ensure_ascii=False)[:800],
             snippet=code,
         )
-        response = llm.invoke([HumanMessage(content=prompt)])
-        content = _strip_markdown(response.content)
+        content = await llm(messages=[{"role": "user", "content": prompt}])
+        content = _strip_markdown(content)
         try:
             result = json.loads(content)
         except (json.JSONDecodeError, ValueError):
@@ -163,20 +172,9 @@ def _validate_and_fix(code: str, task: dict, llm, max_attempts: int = 2) -> tupl
     return code, []
 
 
-def _strip_markdown(content: str) -> str:
-    content = content.strip()
-    if content.startswith("```"):
-        content = content.split("\n", 1)[1]
-        content = content.rsplit("```", 1)[0].strip()
-    return content
-
-
-def _make_component_id(task: dict) -> str:
-    return f"echarts_{task.get('chart_type', 'chart')}_{task.get('task_id', 'x')}"
-
-
-def run_component_agent(
+async def run_component_agent(
     task: dict,
+    llm,
     library: ComponentLibrary = None,
 ) -> tuple[str, str, str, list[str]]:
     """
@@ -204,22 +202,20 @@ def run_component_agent(
 
     elif best_id and score >= 0.5:
         # Similar match — derive/adapt via LLM, then validate
-        llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
         existing_code = lib.load_component(best_id)
-        response = llm.invoke(
-            [
-                HumanMessage(
-                    content=_ADAPT_PROMPT.format(
-                        existing_code=existing_code,
-                        task_id=task_id,
-                        description=task.get("description", ""),
-                        data_slice=json.dumps(task.get("data_slice", {}), ensure_ascii=False),
-                    )
-                )
-            ]
+        code = await llm(
+            messages=[{
+                "role": "user",
+                "content": _ADAPT_PROMPT.format(
+                    existing_code=existing_code,
+                    task_id=task_id,
+                    description=task.get("description", ""),
+                    data_slice=json.dumps(task.get("data_slice", {}), ensure_ascii=False),
+                ),
+            }]
         )
-        code = _strip_markdown(response.content)
-        code, issues = _validate_and_fix(code, task, llm)
+        code = _strip_markdown(code)
+        code, issues = await _validate_and_fix(code, task, llm)
         new_id = _make_component_id(task)
         lib.save_component(
             new_id,
@@ -236,21 +232,19 @@ def run_component_agent(
 
     else:
         # No match — generate from scratch, then validate
-        llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
         system = _GENERATE_SYSTEM.replace("{task_id}", task_id)
-        response = llm.invoke(
-            [
-                SystemMessage(content=system),
-                HumanMessage(
-                    content=(
-                        f"Task: {task.get('description', '')}\n"
-                        f"Data: {json.dumps(task.get('data_slice', {}), ensure_ascii=False)}"
-                    )
+        code = await llm(
+            messages=[{
+                "role": "user",
+                "content": (
+                    f"Task: {task.get('description', '')}\n"
+                    f"Data: {json.dumps(task.get('data_slice', {}), ensure_ascii=False)}"
                 ),
-            ]
+            }],
+            system=system,
         )
-        code = _strip_markdown(response.content)
-        code, issues = _validate_and_fix(code, task, llm)
+        code = _strip_markdown(code)
+        code, issues = await _validate_and_fix(code, task, llm)
         new_id = _make_component_id(task)
         lib.save_component(
             new_id,

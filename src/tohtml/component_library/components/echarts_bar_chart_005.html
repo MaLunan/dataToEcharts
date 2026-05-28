@@ -1,0 +1,124 @@
+<div id="chart_005" style="width:100%;height:400px;"></div>
+<script>
+(function() {
+  function init_chart_005() {
+    var el = document.getElementById('chart_005');
+    if (!el) return;
+    try {
+      var chart_005 = echarts.init(el);
+      var rawData = [
+        { name: '学而思学习机T4【新】', value: 2812, prevChange: null },
+        { name: '学习机X5 Ultra(国补套餐)', value: 894, prevChange: null },
+        { name: '学而思学习机 X5', value: 859, prevChange: null },
+        { name: '学而思学习机T4Pro', value: 438, prevChange: null },
+        { name: '学而思学习机P4 256G', value: 247, prevChange: null },
+        { name: '学而思学习机T4Pro-新', value: 155, prevChange: null },
+        { name: '学而思学习机S4 256G', value: 95, prevChange: null },
+        { name: '旗舰14', value: 59, prevChange: null },
+        { name: '旗舰12', value: 31, prevChange: null },
+        { name: '学而思学习机S4 128G', value: 30, prevChange: null },
+        { name: '经典24', value: 24, prevChange: null },
+        { name: '学而思学练机', value: 14, prevChange: null },
+        { name: '学而思学习机T4 Turbo', value: 13, prevChange: null },
+        { name: '学而思学习机T4', value: 8, prevChange: null },
+        { name: '一代128G', value: 1, prevChange: null }
+      ].sort(function(a, b) { return b.value - a.value; });
+
+      var xData = rawData.map(function(item) { return item.name; });
+      var yData = rawData.map(function(item) { return { value: item.value, prevChange: item.prevChange }; });
+
+      chart_005.setOption({
+        title: {
+          text: '产品型号销量排行',
+          left: 'center',
+          top: 4,
+          textStyle: { fontSize: 13, fontWeight: 'bold' }
+        },
+        legend: {
+          top: 26,
+          type: 'scroll',
+          textStyle: { fontSize: 11 },
+          data: ['上周销量']
+        },
+        tooltip: {
+          trigger: 'axis',
+          confine: true,
+          formatter: function(params) {
+            var p = params[0];
+            var changeText = (p.data && p.data.prevChange !== null && p.data.prevChange !== undefined)
+              ? (p.data.prevChange > 0 ? '+' : '') + p.data.prevChange
+              : '暂无上上周数据';
+            return [
+              p.axisValue,
+              p.marker + '上周销量：' + p.data.value,
+              '较上上周变化：' + changeText
+            ].join('<br/>');
+          }
+        },
+        grid: {
+          top: 65,
+          bottom: 50,
+          left: '3%',
+          right: '4%',
+          containLabel: true
+        },
+        xAxis: {
+          type: 'category',
+          data: xData,
+          axisLabel: {
+            rotate: 60,
+            interval: 0,
+            overflow: 'truncate',
+            width: 50,
+            fontSize: 9
+          },
+          axisTick: {
+            alignWithLabel: true,
+            interval: 0
+          }
+        },
+        yAxis: {
+          type: 'value',
+          name: '销量',
+          axisLabel: { fontSize: 11 }
+        },
+        series: [
+          {
+            name: '上周销量',
+            type: 'bar',
+            data: yData,
+            itemStyle: {
+              color: '#5470C6',
+              borderRadius: [4, 4, 0, 0]
+            },
+            barMaxWidth: 36,
+            label: { show: false }
+          }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+            grid: { top: 55, bottom: 55 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, overflow: 'truncate', width: 40 } },
+            yAxis: { axisLabel: { fontSize: 9 } },
+            series: [{ label: { show: false } }]
+          }
+        }]
+      });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_chart_005, 0); });
+  } else {
+    setTimeout(init_chart_005, 0);
+  }
+})();
+</script>

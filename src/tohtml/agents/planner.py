@@ -1,8 +1,5 @@
 import json
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..config import OPENAI_BASE_URL, OPENAI_MODEL
 from ..state import PipelineState
 
 _SYSTEM_PROMPT = """\
@@ -26,24 +23,26 @@ Each task must follow this schema:
 Respond with a JSON array only. No markdown, no extra text."""
 
 
-def run_planner(state: PipelineState) -> dict:
-    llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
-    messages = [
-        SystemMessage(content=_SYSTEM_PROMPT),
-        HumanMessage(
-            content=(
-                f"Analysis:\n{json.dumps(state['analysis'], ensure_ascii=False)}\n\n"
-                f"Raw data:\n{state['raw_input']}"
-            )
-        ),
-    ]
-    response = llm.invoke(messages)
-    content = response.content.strip()
-
+def _strip_markdown(content: str) -> str:
+    content = content.strip()
     if content.startswith("```"):
         content = content.split("\n", 1)[1]
         content = content.rsplit("```", 1)[0].strip()
+    return content
 
+
+async def run_planner(state: PipelineState, llm) -> dict:
+    content = await llm(
+        messages=[{
+            "role": "user",
+            "content": (
+                f"Analysis:\n{json.dumps(state['analysis'], ensure_ascii=False)}\n\n"
+                f"Raw data:\n{state['raw_input']}"
+            ),
+        }],
+        system=_SYSTEM_PROMPT,
+    )
+    content = _strip_markdown(content)
     try:
         tasks = json.loads(content)
     except json.JSONDecodeError as e:

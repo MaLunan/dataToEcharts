@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-05-11 ~ 2026-05-17 周简报数据可视化</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+      padding: 16px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 {
+      font-size: 26px;
+      text-align: center;
+      margin-bottom: 10px;
+      color: #111827;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+    .summary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.18);
+    }
+    .summary h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .summary p {
+      line-height: 1.7;
+      font-size: 14px;
+      opacity: 0.96;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .card.full { grid-column: 1 / -1; }
+    .insight {
+      font-size: 13px;
+      color: #4b5563;
+      margin: 6px 4px 12px;
+      line-height: 1.6;
+    }
+    .chart {
+      width: 100%;
+      height: 400px;
+    }
+    .chart.tall { height: 460px; }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .card, .card.full { grid-column: 1; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      h1 { font-size: 20px; }
+      .subtitle { font-size: 13px; margin-bottom: 16px; }
+      .summary { padding: 14px; }
+      .chart { height: 340px; }
+      .chart.tall { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>2026-05-11 ~ 2026-05-17 周简报可视化</h1>
+    <p class="subtitle">围绕核心经营指标、建店节奏、渠道表现、型号销量、异常门店与库存风险，生成移动端友好的 ECharts 数据报告。</p>
+
+    <div class="summary">
+      <h2>本周总览</h2>
+      <p>
+        零售销量 5,680 台，环比仅增 0.5%，但整体销量环比暴增 154%；加微数 75,769，财年周排名第 1，仍是最强增长项。
+        建店端净增 23 家明显修复，但新增开店数仍低于前一周；渠道上直营店效和销量双增近 50%，代理端则轻微回落。
+        风险主要集中在零销门店 604 家、部分低效省份持续承压，以及 X5/T4新 两大主力型号合计 145 台库存缺口。
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="card full">
+        <p class="insight">核心发现：加微数是本周最强增长项；整体销量虽环比大涨，但同比仍为负，店效没有同步改善。</p>
+        <div id="chart_001" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <p class="insight">核心发现：净增门店从 9 家升至 23 家，闭店数大幅减少，但新增门店数较前一周回落，开店节奏仍需观察。</p>
+        <div id="chart_002" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <p class="insight">核心发现：山东、广东、江苏累计门店规模居前；湖北流程中门店最多，江苏和山东的后备储量也较充足。</p>
+        <div id="chart_003" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <p class="insight">核心发现：直营渠道本周店效和销量双双提升近 50%，代理渠道则小幅回落，增长几乎完全由直营拉动。</p>
+        <div id="chart_004" class="chart"></div>
+      </div>
+
+      <div class="card full">
+        <p class="insight">核心发现：T4【新】绝对领先，X5 与 T4Pro 是主要增长型号；旗舰14/12虽基数小，但本周爆发式增长值得持续追踪。</p>
+        <div id="chart_005" class="chart tall"></div>
+      </div>
+
+      <div class="card">
+        <p class="insight">核心发现：END5 省份中仅黑龙江环比改善，吉林、贵州、辽宁、河北均表现偏弱，吉林下滑最明显。</p>
+        <div id="chart_006" class="chart"></div>
+      </div>
+
+      <div class="card">
+        <p class="insight">核心发现：贵州零销占比最高，四川零销绝对门店数最高；零销问题既有结构性，也有规模性风险。</p>
+        <div id="chart_007" class="chart"></div>
+      </div>
+
+      <div class="card full">
+        <p class="insight">核心发现：X5 与 T4新两款主力型号贡献了绝大多数库存缺口，其中 X5 涉及合作伙伴数量最多，补货优先级最高。</p>
+        <div id="chart_008" class="chart"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var colors = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'];
+
+      function baseAxisLabel(count) {
+        if (count > 12) return { fontSize: 9, rotate: 60, interval: 0, overflow: 'truncate', width: 50 };
+        if (count > 6) return { fontSize: 10, rotate: 45, interval: 0, overflow: 'truncate', width: 60 };
+        return { fontSize: 11 };
+      }
+
+      function initChart(id, option) {
+        var el = document.getElementById(id);
+        if (!el) return null;
+        try {
+          var chart = echarts.init(el);
+          chart.setOption(option);
+          window.addEventListener('resize', function() { chart.resize(); });
+          return chart;
+        } catch (e) {
+          el.textContent = '图表加载失败';
+          return null;
+        }
+      }
+
+      initChart('chart_001', {
+        color: colors,
+        title: { text: '周核心指标对比', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 70, bottom: 50, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['店效', '零售销量', '整体销量', '加微数'],
+          axisLabel: { fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '店效', min: 0, max: 1, axisLabel: { fontSize: 11 } },
+          { type: 'value', name: '数量', axisLabel: { fontSize: 11 } }
+        ],
+        series: [
+          { name: '上周值', type: 'bar', yAxisIndex: 1, data: [0.33, 5680, 4552, 75769], label: { show: false } },
+          { name: '上上周', type: 'bar', yAxisIndex: 1, data: [0.33, 5652, 1792, 70606], label: { show: false } },
+          { name: '去年同周', type: 'bar', yAxisIndex: 1, data: [0.51, 4243, 6335, 6076], label: { show: false } },
+          {
+            name: '店效专项',
+            type: 'line',
+            yAxisIndex: 0,
+            data: [0.33, null, null, null],
+            symbolSize: 9,
+            lineStyle: { width: 3 },
+            connectNulls: false,
+            label: { show: true, fontSize: 10, formatter: function(v) { return v.value == null ? '' : v.value; } }
+          }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 72, bottom: 60 },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: false } }, { label: { show: false } }, { label: { show: false } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_002', {
+        color: ['#2563eb', '#ef4444', '#10b981', '#8b5cf6'],
+        title: { text: '建店汇总指标', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 70, bottom: 60, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['新增门店', '闭店门店', '净增门店', '累计门店量'],
+          axisLabel: baseAxisLabel(4)
+        },
+        yAxis: { type: 'value', axisLabel: { fontSize: 11 } },
+        series: [
+          { name: '上周值', type: 'bar', data: [27, 4, 23, 2445], label: { show: true, fontSize: 10 } },
+          { name: '上上周', type: 'bar', data: [36, 27, 9, 2422], label: { show: true, fontSize: 10 } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 22, textStyle: { fontSize: 10 } },
+            grid: { top: 60, bottom: 70 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 30 } },
+            yAxis: { axisLabel: { fontSize: 9 } },
+            series: [{ label: { show: false } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_003', {
+        color: ['#2563eb', '#10b981', '#f59e0b'],
+        title: { text: '各省建店情况（累计门店量 Top15）', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 75, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['山东省','广东省','江苏省','浙江省','四川省','河南省','河北省','陕西省','安徽省','湖南省','山西省','重庆市','湖北省','甘青宁','云南省'],
+          axisLabel: baseAxisLabel(15)
+        },
+        yAxis: { type: 'value', axisLabel: { fontSize: 11 } },
+        series: [
+          { name: '累计门店量', type: 'bar', data: [219,215,214,159,157,143,115,101,92,84,78,72,71,65,64], label: { show: false } },
+          { name: '净增', type: 'line', data: [5,2,0,2,0,0,3,1,2,0,3,0,3,1,1], symbolSize: 8, label: { show: true, fontSize: 10 } },
+          { name: '流程中', type: 'line', data: [22,18,22,21,13,12,16,11,18,20,11,12,26,10,5], symbolSize: 8, label: { show: false } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 68, bottom: 85 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, interval: 0, overflow: 'truncate', width: 40 } },
+            yAxis: { axisLabel: { fontSize: 9 } },
+            series: [{ label: { show: false } }, { label: { show: false } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_004', {
+        color: ['#2563eb', '#10b981', '#f59e0b', '#ef4444'],
+        title: { text: '渠道店效与销量对比', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 55, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['直营', '代理'],
+          axisLabel: { fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '店效', min: 0, max: 0.8, axisLabel: { fontSize: 11 } },
+          { type: 'value', name: '销量', axisLabel: { fontSize: 11 } }
+        ],
+        series: [
+          { name: '上周店效', type: 'bar', yAxisIndex: 0, data: [0.62, 0.32], label: { show: true, fontSize: 10 } },
+          { name: '上上周店效', type: 'bar', yAxisIndex: 0, data: [0.42, 0.33], label: { show: true, fontSize: 10 } },
+          { name: '上周销量', type: 'line', yAxisIndex: 1, data: [386, 5294], symbolSize: 9, lineStyle: { width: 3 }, label: { show: true, fontSize: 10 } },
+          { name: '上上周销量', type: 'line', yAxisIndex: 1, data: [262, 5390], symbolSize: 9, lineStyle: { width: 3, type: 'dashed' }, label: { show: true, fontSize: 10 } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 72, bottom: 60 },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: true, fontSize: 9 } }, { label: { show: true, fontSize: 9 } }, { label: { show: false } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_005', {
+        color: ['#2563eb', '#10b981'],
+        title: { text: '各型号销量与环比变化', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 95, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['T4【新】','X5 Ultra','X5','T4Pro','P4 256G','T4Pro-新','S4 256G','旗舰14','旗舰12','S4 128G','经典24','学练机','T4 Turbo','T4','一代128G'],
+          axisLabel: baseAxisLabel(15)
+        },
+        yAxis: [
+          { type: 'value', name: '销量', axisLabel: { fontSize: 11 } },
+          { type: 'value', name: '环比%', axisLabel: { formatter: '{value}%', fontSize: 11 } }
+        ],
+        series: [
+          { name: '上周销量', type: 'bar', data: [2812,894,859,438,247,155,95,59,31,30,24,14,13,8,1], label: { show: false } },
+          { name: '环比变化%', type: 'line', yAxisIndex: 1, data: [-3.7,-12.6,47.6,23.7,-28.2,4.0,-37.5,742.9,933.3,-52.4,166.7,40.0,-50.0,-11.1,-50.0], symbolSize: 7, label: { show: false } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 68, bottom: 100 },
+            xAxis: { axisLabel: { fontSize: 9, rotate: 60, interval: 0, overflow: 'truncate', width: 42 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: false } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_006', {
+        color: ['#ef4444', '#2563eb'],
+        title: { text: '店效 END5 省份表现', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 55, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['吉林省','黑龙江省','贵州省','辽宁省','河北省'],
+          axisLabel: { fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '店效', min: 0, max: 0.3, axisLabel: { fontSize: 11 } },
+          { type: 'value', name: '销量', axisLabel: { fontSize: 11 } }
+        ],
+        series: [
+          { name: '上周店效', type: 'bar', yAxisIndex: 0, data: [0.19,0.21,0.21,0.22,0.23], label: { show: true, fontSize: 10 } },
+          { name: '上上周店效', type: 'bar', yAxisIndex: 0, data: [0.26,0.18,0.25,0.23,0.27], label: { show: true, fontSize: 10 } },
+          { name: '上周销量', type: 'line', yAxisIndex: 1, data: [65,46,84,98,183], symbolSize: 8, label: { show: true, fontSize: 10 } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 70, bottom: 60 },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: true, fontSize: 9 } }, { label: { show: true, fontSize: 9 } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_007', {
+        color: ['#f59e0b', '#ef4444'],
+        title: { text: '零销门店风险省份', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 60, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['贵州省','天津市','黑龙江省','四川省','吉林省'],
+          axisLabel: { fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '占比%', axisLabel: { formatter: '{value}%', fontSize: 11 } },
+          { type: 'value', name: '门店数', axisLabel: { fontSize: 11 } }
+        ],
+        series: [
+          { name: '零销门店占比', type: 'bar', yAxisIndex: 0, data: [41.4,38.9,38.7,36.9,35.4], label: { show: true, fontSize: 10, formatter: '{c}%' } },
+          { name: '零销门店数', type: 'line', yAxisIndex: 1, data: [24,14,12,58,17], symbolSize: 9, label: { show: true, fontSize: 10 } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 68, bottom: 65 },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: true, fontSize: 9 } }, { label: { show: false } }]
+          }
+        }]
+      });
+
+      initChart('chart_008', {
+        color: ['#2563eb', '#ef4444'],
+        title: { text: '库存风险：缺货合作伙伴与总缺口', left: 'center', top: 4, textStyle: { fontSize: 14, fontWeight: 'bold' } },
+        legend: { top: 28, type: 'scroll', textStyle: { fontSize: 11 } },
+        tooltip: { trigger: 'axis', confine: true },
+        grid: { top: 72, bottom: 55, left: '4%', right: '4%', containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: ['X5', 'T4新', 'X5 Ultra'],
+          axisLabel: { fontSize: 11 }
+        },
+        yAxis: [
+          { type: 'value', name: '合作伙伴数', axisLabel: { fontSize: 11 } },
+          { type: 'value', name: '缺口台数', axisLabel: { fontSize: 11 } }
+        ],
+        series: [
+          { name: '缺货合作伙伴数量', type: 'bar', yAxisIndex: 0, data: [15,6,1], label: { show: true, fontSize: 10 } },
+          { name: '总计缺口', type: 'bar', yAxisIndex: 1, data: [78,67,5], label: { show: true, fontSize: 10 } }
+        ],
+        media: [{
+          query: { maxWidth: 480 },
+          option: {
+            legend: { top: 24, textStyle: { fontSize: 10 } },
+            grid: { top: 68, bottom: 60 },
+            xAxis: { axisLabel: { fontSize: 9 } },
+            yAxis: [{ axisLabel: { fontSize: 9 } }, { axisLabel: { fontSize: 9 } }],
+            series: [{ label: { show: true, fontSize: 9 } }, { label: { show: true, fontSize: 9 } }]
+          }
+        }]
+      });
+    })();
+  </script>
+</body>
+</html>
