@@ -63,23 +63,27 @@ def run_component_agent(
     action: "reused" | "derived" | "generated"
     """
     lib = library if library is not None else _library
-    llm = ChatOpenAI(model="gpt-4o", temperature=0)
 
     best_id, score = lib.find_best_match(task)
     task_id = task["task_id"]
 
     if best_id and score >= 0.9:
-        # Exact match — reuse, swap id references
+        # Exact match — reuse, swap id references using the actual old id
         code = lib.load_component(best_id)
-        old_id_pattern = r'id="[^"]*"'
-        code = re.sub(old_id_pattern, f'id="{task_id}"', code, count=1)
-        code = re.sub(r"const \w+ = echarts", f"const {task_id} = echarts", code)
-        code = re.sub(r"\b\w+\.setOption", f"{task_id}.setOption", code)
+        # Extract the actual id used in the snippet (may differ from best_id)
+        id_match = re.search(r'<div id="([^"]*)"', code)
+        old_div_id = id_match.group(1) if id_match else ""
+        if old_div_id:
+            code = code.replace(f'id="{old_div_id}"', f'id="{task_id}"', 1)
+            code = code.replace(f"const {old_div_id} = echarts", f"const {task_id} = echarts")
+            code = code.replace(f"{old_div_id}.setOption", f"{task_id}.setOption")
+            code = code.replace(f"getElementById('{old_div_id}')", f"getElementById('{task_id}')")
         lib.increment_use(best_id)
         return code, "reused", best_id
 
     elif best_id and score >= 0.5:
         # Similar match — derive/adapt via LLM
+        llm = ChatOpenAI(model="gpt-4o", temperature=0)
         existing_code = lib.load_component(best_id)
         response = llm.invoke(
             [
@@ -110,6 +114,7 @@ def run_component_agent(
 
     else:
         # No match — generate from scratch
+        llm = ChatOpenAI(model="gpt-4o", temperature=0)
         system = _GENERATE_SYSTEM.replace("{task_id}", task_id)
         response = llm.invoke(
             [
