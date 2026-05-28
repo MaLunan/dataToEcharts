@@ -2,6 +2,7 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from ..config import OPENAI_MODEL
 from ..state import PipelineState
 
 _SYSTEM_PROMPT = """\
@@ -25,7 +26,7 @@ Respond with a JSON array only. No markdown, no extra text."""
 
 
 def run_planner(state: PipelineState) -> dict:
-    llm = ChatOpenAI(model="gpt-4o", temperature=0)
+    llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
     messages = [
         SystemMessage(content=_SYSTEM_PROMPT),
         HumanMessage(

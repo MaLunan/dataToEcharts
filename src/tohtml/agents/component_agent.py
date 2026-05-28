@@ -4,6 +4,7 @@ import re
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from ..config import OPENAI_MODEL
 from ..library.manager import ComponentLibrary
 
 _library = ComponentLibrary()
@@ -83,7 +84,7 @@ def run_component_agent(
 
     elif best_id and score >= 0.5:
         # Similar match — derive/adapt via LLM
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
         existing_code = lib.load_component(best_id)
         response = llm.invoke(
             [
@@ -114,7 +115,7 @@ def run_component_agent(
 
     else:
         # No match — generate from scratch
-        llm = ChatOpenAI(model="gpt-4o", temperature=0)
+        llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
         system = _GENERATE_SYSTEM.replace("{task_id}", task_id)
         response = llm.invoke(
             [
