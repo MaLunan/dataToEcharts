@@ -16,6 +16,7 @@ Each task must follow this schema:
     "chart_type": "bar|line|pie|scatter|heatmap|table",
     "title": "...",
     "description": "axis mappings, tooltip config, any special requirements",
+    "insight": "一句话总结该图表的核心发现或趋势，面向业务人员，语言简洁",
     "data_slice": {"x": [...], "y": [...]} (or relevant data structure),
     "tags": ["bar", "category", ...],
     "layout": "full" | "half"
