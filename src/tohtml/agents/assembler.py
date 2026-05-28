@@ -20,12 +20,9 @@ _HTML_TEMPLATE = """\
     .grid {{ display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }}
     .col-full {{ grid-column: span 12; background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }}
     .col-half {{ grid-column: span 6; background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }}
-    .card-header {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }}
-    .chart-title {{ font-size: 14px; font-weight: 600; color: #444; flex: 1; }}
-    .info-btn {{ flex-shrink: 0; margin-left: 8px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #bbb; background: none; cursor: pointer; font-size: 11px; font-style: italic; font-weight: 600; color: #bbb; line-height: 1; display: flex; align-items: center; justify-content: center; transition: border-color .2s, color .2s; }}
-    .info-btn:hover, .info-btn.active {{ border-color: #4a90e2; color: #4a90e2; }}
-    .insight-box {{ display: none; margin-bottom: 10px; padding: 10px 12px; background: #f0f6ff; border-left: 3px solid #4a90e2; border-radius: 0 4px 4px 0; font-size: 13px; color: #555; line-height: 1.7; }}
-    .insight-box.visible {{ display: block; }}
+    .card-header {{ margin-bottom: 8px; }}
+    .chart-title {{ font-size: 14px; font-weight: 600; color: #444; }}
+    .insight-box {{ margin-bottom: 10px; padding: 10px 12px; background: #f0f6ff; border-left: 3px solid #4a90e2; border-radius: 0 4px 4px 0; font-size: 13px; color: #555; line-height: 1.7; }}
     @media (max-width: 768px) {{
       body {{ padding: 10px; }}
       h1 {{ font-size: 16px; }}
@@ -51,13 +48,6 @@ _HTML_TEMPLATE = """\
         if (chart) chart.resize();
       }});
     }});
-    document.querySelectorAll('.info-btn').forEach(function(btn) {{
-      btn.addEventListener('click', function() {{
-        var box = this.closest('.col-full, .col-half').querySelector('.insight-box');
-        var visible = box.classList.toggle('visible');
-        this.classList.toggle('active', visible);
-      }});
-    }});
   </script>
 </body>
 </html>"""
@@ -73,11 +63,10 @@ def run_assembler(state: PipelineState) -> dict:
         col_class = "col-full" if task.get("layout", "full") == "full" else "col-half"
         chart_title = task.get("title", f"图表 {i + 1}")
         insight = task.get("insight", "").strip()
-        insight_btn = f'<button class="info-btn" title="查看图表总结">i</button>' if insight else ""
         insight_box = f'<div class="insight-box">{insight}</div>' if insight else ""
         grid_items.append(
             f'    <div class="{col_class}">'
-            f'<div class="card-header"><p class="chart-title">{chart_title}</p>{insight_btn}</div>'
+            f'<div class="card-header"><p class="chart-title">{chart_title}</p></div>'
             f"{insight_box}"
             f"{snippet}"
             f"</div>"

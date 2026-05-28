@@ -19,6 +19,13 @@ Rules:
 - Call echarts.init() — ECharts CDN is already loaded on the page
 - Inject the actual data values provided
 
+ECharts quality rules (MUST follow):
+- Always set tooltip: { trigger: 'axis', confine: true } to keep tooltip inside the chart
+- Always set grid: { containLabel: true, left: '5%', right: '5%', top: '12%', bottom: '12%' }
+- For category axes with more than 6 items, set axisLabel: { rotate: 45, overflow: 'truncate', width: 80 }
+- For pie/scatter charts use tooltip: { trigger: 'item', confine: true }
+- Never use absolute pixel positions for labels that may overflow
+
 Format:
 <div id="{task_id}" style="width:100%;height:400px;"></div>
 <script>
@@ -40,7 +47,12 @@ Rules:
 - Replace ALL occurrences of the old div id and JS variable name with "{task_id}"
 - Inject the new data values
 - Adjust chart options to fit the new description
-- Output ONLY the modified HTML snippet (no markdown, no full page)"""
+- Output ONLY the modified HTML snippet (no markdown, no full page)
+
+ECharts quality rules (MUST follow):
+- Always set tooltip: {{ trigger: 'axis', confine: true }} to keep tooltip inside the chart
+- Always set grid: {{ containLabel: true, left: '5%', right: '5%', top: '12%', bottom: '12%' }}
+- For category axes with more than 6 items, set axisLabel: {{ rotate: 45, overflow: 'truncate', width: 80 }}"""
 
 
 def _strip_markdown(content: str) -> str:
