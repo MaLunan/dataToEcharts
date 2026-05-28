@@ -61,3 +61,12 @@ def test_run_analyzer_text_input():
         result = run_analyzer(state)
 
     assert result["input_type"] == "text"
+
+
+def test_run_analyzer_raises_on_invalid_json():
+    with patch("tohtml.agents.analyzer.ChatOpenAI") as MockLLM:
+        MockLLM.return_value = _make_mock_llm("this is not json at all")
+        state = {"raw_input": "data", "input_type": ""}
+        import pytest
+        with pytest.raises(ValueError, match="Analyzer: LLM returned invalid JSON"):
+            run_analyzer(state)

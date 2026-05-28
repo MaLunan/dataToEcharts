@@ -40,7 +40,12 @@ def run_analyzer(state: PipelineState) -> dict:
         content = content.split("\n", 1)[1]
         content = content.rsplit("```", 1)[0].strip()
 
-    analysis = json.loads(content)
+    try:
+        analysis = json.loads(content)
+    except json.JSONDecodeError as e:
+        raise ValueError(
+            f"Analyzer: LLM returned invalid JSON. Parse error: {e}\nRaw content:\n{content[:500]}"
+        ) from e
     return {
         "input_type": analysis.get("input_type", "text"),
         "analysis": analysis,
