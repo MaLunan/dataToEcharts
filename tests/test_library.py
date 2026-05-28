@@ -104,3 +104,9 @@ def test_find_best_match_empty_library(tmp_library):
     comp_id, score = tmp_library.find_best_match({"chart_type": "bar", "tags": ["bar"]})
     assert comp_id is None
     assert score == 0.0
+
+
+def test_load_component_rejects_path_traversal(tmp_library):
+    import pytest
+    with pytest.raises(ValueError, match="Invalid component_id"):
+        tmp_library.load_component("../../etc/passwd")

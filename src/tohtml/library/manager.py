@@ -56,14 +56,21 @@ class ComponentLibrary:
                 best_id = entry["id"]
         return best_id, best_score
 
+    def _safe_component_path(self, component_id: str) -> Path:
+        """Return the .html path for component_id, raising ValueError if outside components_dir."""
+        path = (self.components_dir / f"{component_id}.html").resolve()
+        if not path.is_relative_to(self.components_dir.resolve()):
+            raise ValueError(f"Invalid component_id: '{component_id}'")
+        return path
+
     def load_component(self, component_id: str) -> str:
-        path = self.components_dir / f"{component_id}.html"
+        path = self._safe_component_path(component_id)
         if not path.exists():
             raise FileNotFoundError(f"Component '{component_id}' not found in library")
         return path.read_text(encoding="utf-8")
 
     def save_component(self, component_id: str, code: str, metadata: dict):
-        path = self.components_dir / f"{component_id}.html"
+        path = self._safe_component_path(component_id)
         with self._lock:
             path.write_text(code, encoding="utf-8")
             index = self._load_index()
