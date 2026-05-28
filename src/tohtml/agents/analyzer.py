@@ -2,7 +2,7 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from ..config import OPENAI_MODEL
+from ..config import OPENAI_BASE_URL, OPENAI_MODEL
 from ..state import PipelineState
 
 _SYSTEM_PROMPT = """\
@@ -28,7 +28,7 @@ Response structure (no markdown, no extra text):
 
 
 def run_analyzer(state: PipelineState) -> dict:
-    llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
+    llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0, base_url=OPENAI_BASE_URL)
     messages = [
         SystemMessage(content=_SYSTEM_PROMPT),
         HumanMessage(content=f"Analyze this data:\n\n{state['raw_input']}"),
