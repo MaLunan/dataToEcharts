@@ -1,0 +1,137 @@
+import datetime
+import json
+import re
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from ..library.manager import ComponentLibrary
+
+_library = ComponentLibrary()
+
+_GENERATE_SYSTEM = """\
+You are an ECharts expert. Generate a self-contained HTML snippet for a chart.
+
+Rules:
+- Output ONLY the HTML snippet (no full HTML page, no markdown)
+- Div id must match the task_id provided
+- Style: width:100%;height:400px
+- Call echarts.init() — ECharts CDN is already loaded on the page
+- Inject the actual data values provided
+
+Format:
+<div id="{task_id}" style="width:100%;height:400px;"></div>
+<script>
+  const {task_id} = echarts.init(document.getElementById('{task_id}'));
+  {task_id}.setOption({ ... });
+</script>"""
+
+_ADAPT_PROMPT = """\
+You are an ECharts expert. Adapt the following existing ECharts component for a new task.
+
+Existing component:
+{existing_code}
+
+New task_id: {task_id}
+New task description: {description}
+New data: {data_slice}
+
+Rules:
+- Replace ALL occurrences of the old div id and JS variable name with "{task_id}"
+- Inject the new data values
+- Adjust chart options to fit the new description
+- Output ONLY the modified HTML snippet (no markdown, no full page)"""
+
+
+def _strip_markdown(content: str) -> str:
+    content = content.strip()
+    if content.startswith("```"):
+        content = content.split("\n", 1)[1]
+        content = content.rsplit("```", 1)[0].strip()
+    return content
+
+
+def _make_component_id(task: dict) -> str:
+    return f"echarts_{task.get('chart_type', 'chart')}_{task.get('task_id', 'x')}"
+
+
+def run_component_agent(
+    task: dict,
+    library: ComponentLibrary = None,
+) -> tuple[str, str, str]:
+    """
+    Returns (snippet, action, component_id).
+    action: "reused" | "derived" | "generated"
+    """
+    lib = library if library is not None else _library
+    llm = ChatOpenAI(model="gpt-4o", temperature=0)
+
+    best_id, score = lib.find_best_match(task)
+    task_id = task["task_id"]
+
+    if best_id and score >= 0.9:
+        # Exact match — reuse, swap id references
+        code = lib.load_component(best_id)
+        old_id_pattern = r'id="[^"]*"'
+        code = re.sub(old_id_pattern, f'id="{task_id}"', code, count=1)
+        code = re.sub(r"const \w+ = echarts", f"const {task_id} = echarts", code)
+        code = re.sub(r"\b\w+\.setOption", f"{task_id}.setOption", code)
+        lib.increment_use(best_id)
+        return code, "reused", best_id
+
+    elif best_id and score >= 0.5:
+        # Similar match — derive/adapt via LLM
+        existing_code = lib.load_component(best_id)
+        response = llm.invoke(
+            [
+                HumanMessage(
+                    content=_ADAPT_PROMPT.format(
+                        existing_code=existing_code,
+                        task_id=task_id,
+                        description=task.get("description", ""),
+                        data_slice=json.dumps(task.get("data_slice", {}), ensure_ascii=False),
+                    )
+                )
+            ]
+        )
+        code = _strip_markdown(response.content)
+        new_id = _make_component_id(task)
+        lib.save_component(
+            new_id,
+            code,
+            {
+                "parent_id": best_id,
+                "description": task.get("description", ""),
+                "chart_type": task.get("chart_type", ""),
+                "tags": task.get("tags", []),
+                "created_at": str(datetime.date.today()),
+            },
+        )
+        return code, "derived", new_id
+
+    else:
+        # No match — generate from scratch
+        system = _GENERATE_SYSTEM.replace("{task_id}", task_id)
+        response = llm.invoke(
+            [
+                SystemMessage(content=system),
+                HumanMessage(
+                    content=(
+                        f"Task: {task.get('description', '')}\n"
+                        f"Data: {json.dumps(task.get('data_slice', {}), ensure_ascii=False)}"
+                    )
+                ),
+            ]
+        )
+        code = _strip_markdown(response.content)
+        new_id = _make_component_id(task)
+        lib.save_component(
+            new_id,
+            code,
+            {
+                "description": task.get("description", ""),
+                "chart_type": task.get("chart_type", ""),
+                "tags": task.get("tags", []),
+                "created_at": str(datetime.date.today()),
+            },
+        )
+        return code, "generated", new_id
