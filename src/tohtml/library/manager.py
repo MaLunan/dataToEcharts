@@ -1,0 +1,79 @@
+import json
+from pathlib import Path
+from typing import Optional
+
+
+class ComponentLibrary:
+    def __init__(self, library_dir: Optional[Path] = None):
+        if library_dir is None:
+            library_dir = Path(__file__).parent.parent / "component_library"
+        self.library_dir = Path(library_dir)
+        self.index_file = self.library_dir / "index.json"
+        self.components_dir = self.library_dir / "components"
+        self._ensure_dirs()
+
+    def _ensure_dirs(self):
+        self.library_dir.mkdir(parents=True, exist_ok=True)
+        self.components_dir.mkdir(parents=True, exist_ok=True)
+        if not self.index_file.exists():
+            self.index_file.write_text("[]", encoding="utf-8")
+
+    def _load_index(self) -> list[dict]:
+        return json.loads(self.index_file.read_text(encoding="utf-8"))
+
+    def _save_index(self, index: list[dict]):
+        self.index_file.write_text(
+            json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+
+    def _jaccard_score(self, tags_a: list[str], tags_b: list[str]) -> float:
+        set_a, set_b = set(tags_a), set(tags_b)
+        if not set_a and not set_b:
+            return 1.0
+        if not set_a or not set_b:
+            return 0.0
+        return len(set_a & set_b) / len(set_a | set_b)
+
+    def find_best_match(self, task: dict) -> tuple[Optional[str], float]:
+        """Return (component_id, score). >=0.9 exact, 0.5-0.9 similar, <0.5 no match."""
+        index = self._load_index()
+        best_id: Optional[str] = None
+        best_score = 0.0
+        for entry in index:
+            type_bonus = 0.3 if entry.get("chart_type") == task.get("chart_type") else 0.0
+            tag_score = self._jaccard_score(
+                entry.get("tags", []), task.get("tags", [])
+            )
+            score = min(1.0, tag_score + type_bonus)
+            if score > best_score:
+                best_score = score
+                best_id = entry["id"]
+        return best_id, best_score
+
+    def load_component(self, component_id: str) -> str:
+        path = self.components_dir / f"{component_id}.html"
+        return path.read_text(encoding="utf-8")
+
+    def save_component(self, component_id: str, code: str, metadata: dict):
+        path = self.components_dir / f"{component_id}.html"
+        path.write_text(code, encoding="utf-8")
+        index = self._load_index()
+        index = [e for e in index if e["id"] != component_id]
+        index.append({"id": component_id, "use_count": 0, **metadata})
+        self._save_index(index)
+
+    def increment_use(self, component_id: str):
+        index = self._load_index()
+        for entry in index:
+            if entry["id"] == component_id:
+                entry["use_count"] = entry.get("use_count", 0) + 1
+        self._save_index(index)
+
+    def list_components(self) -> list[dict]:
+        return self._load_index()
+
+    def get_component_meta(self, component_id: str) -> Optional[dict]:
+        for entry in self._load_index():
+            if entry["id"] == component_id:
+                return entry
+        return None
