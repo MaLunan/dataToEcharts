@@ -42,12 +42,14 @@ _HTML_TEMPLATE = """\
 {grid_items}
   </div>
   <script>
-    window.addEventListener('resize', function() {{
+    function resizeAllCharts() {{
       document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {{
         var chart = echarts.getInstanceByDom(el);
         if (chart) chart.resize();
       }});
-    }});
+    }}
+    window.addEventListener('resize', resizeAllCharts);
+    window.addEventListener('load', function() {{ setTimeout(resizeAllCharts, 100); }});
   </script>
 </body>
 </html>"""

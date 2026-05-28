@@ -26,11 +26,31 @@ ECharts quality rules (MUST follow):
 - For pie/scatter charts use tooltip: { trigger: 'item', confine: true }
 - Never use absolute pixel positions for labels that may overflow
 
-Format:
+Format (MUST use this exact initialization pattern):
 <div id="{task_id}" style="width:100%;height:400px;"></div>
 <script>
-  const {task_id} = echarts.init(document.getElementById('{task_id}'));
-  {task_id}.setOption({ ... });
+(function() {
+  function init_{task_id}() {
+    var el = document.getElementById('{task_id}');
+    if (!el) return;
+    try {
+      var {task_id} = echarts.init(el);
+      {task_id}.setOption({ ... });
+    } catch(e) {
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = '#f00';
+      el.style.fontSize = '13px';
+      el.innerText = '图表渲染失败: ' + e.message;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init_{task_id}, 0); });
+  } else {
+    setTimeout(init_{task_id}, 0);
+  }
+})();
 </script>"""
 
 _ADAPT_PROMPT = """\
@@ -52,7 +72,8 @@ Rules:
 ECharts quality rules (MUST follow):
 - Always set tooltip: {{ trigger: 'axis', confine: true }} to keep tooltip inside the chart
 - Always set grid: {{ containLabel: true, left: '5%', right: '5%', top: '12%', bottom: '12%' }}
-- For category axes with more than 6 items, set axisLabel: {{ rotate: 45, overflow: 'truncate', width: 80 }}"""
+- For category axes with more than 6 items, set axisLabel: {{ rotate: 45, overflow: 'truncate', width: 80 }}
+- Wrap initialization in the deferred IIFE pattern (same as generate format) to avoid blank charts due to CSS layout timing"""
 
 
 def _strip_markdown(content: str) -> str:
